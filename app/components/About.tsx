@@ -1,123 +1,89 @@
-// components/About.tsx
-'use client';
+import { Compass, Layers3, Lightbulb } from 'lucide-react';
 
-import React from 'react';
-import { motion, useInView } from 'framer-motion';
-import { useRef } from 'react';
-import { Target, Eye, Rocket, Award, Shield, Zap } from 'lucide-react';
+const principles = [
+  {
+    icon: Compass,
+    title: 'Start with the real need',
+    description:
+      'Understand the goal and the current workflow before choosing a technical or creative direction.',
+  },
+  {
+    icon: Layers3,
+    title: 'Connect the details',
+    description:
+      'Bring automation, web experiences, design, and search into a coherent digital presence.',
+  },
+  {
+    icon: Lightbulb,
+    title: 'Keep it practical',
+    description:
+      'Focus on solutions that are clear to use, fit the brief, and make sense for your business.',
+  },
+];
 
-const About = () => {
-  const ref = useRef(null);
-  const isInView = useInView(ref, { once: true });
-
-  const stats = [
-    { value: '500+', label: 'Clients Served', icon: Award },
-    { value: '300+', label: 'AI Agents Deployed', icon: Zap },
-    { value: '95%', label: 'Client Satisfaction', icon: Shield },
-  ];
-
-  const cards = [
-    {
-      title: 'Our Mission',
-      description: 'To democratize AI technology and make it accessible to businesses of all sizes, empowering them to achieve unprecedented efficiency and growth.',
-      icon: Target,
-      gradient: 'from-blue-500/20 to-purple-500/20',
-    },
-    {
-      title: 'Our Vision',
-      description: 'To become the global leader in AI solutions, transforming how businesses operate and creating a future where AI enhances every aspect of work.',
-      icon: Eye,
-      gradient: 'from-purple-500/20 to-pink-500/20',
-    },
-    {
-      title: 'Our Goal',
-      description: 'Empower 10,000 businesses with AI automation by 2026, creating measurable impact and driving sustainable growth.',
-      icon: Rocket,
-      gradient: 'from-pink-500/20 to-blue-500/20',
-    },
-  ];
-
+export default function About() {
   return (
-    <section id="about" className="relative py-32 bg-[#0a0a0f] overflow-hidden">
-      {/* Background Effects */}
-      <div className="absolute inset-0">
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-gradient-to-b from-blue-500/5 via-purple-500/5 to-transparent rounded-full blur-3xl" />
-        <div className="absolute bottom-0 left-0 w-[500px] h-[500px] bg-gradient-to-tr from-purple-500/5 to-pink-500/5 rounded-full blur-3xl" />
-        <div className="absolute bottom-0 right-0 w-[500px] h-[500px] bg-gradient-to-tl from-blue-500/5 to-cyan-500/5 rounded-full blur-3xl" />
-      </div>
-
-      <div ref={ref} className="container mx-auto px-6 md:px-12 relative">
-        {/* Section Header */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.8 }}
-          className="text-center mb-16"
-        >
-          <span className="inline-block text-sm font-light tracking-[0.15em] uppercase text-white/20 mb-4">
-            About Us
-          </span>
-          <h2 className="text-4xl md:text-5xl lg:text-6xl font-medium tracking-[-0.04em]">
-            <span className="text-white/90">Transforming Business </span>
-            <span className="bg-gradient-to-r from-blue-400/80 via-purple-400/80 to-pink-400/80 bg-clip-text text-transparent">
-              Through AI
+    <section
+      id="about"
+      className="about-section section-pad scroll-reveal relative isolate overflow-hidden bg-[#F4F6FA]"
+    >
+      <div className="about-orbit pointer-events-none absolute" />
+      <div className="section-inner relative">
+        <div className="grid gap-9 lg:grid-cols-[0.95fr_1.05fr] lg:items-center lg:gap-20">
+          <div className="relative">
+            <p className="eyebrow">About NenoMind</p>
+            <h2 className="section-title mt-4 max-w-[620px]">
+              A thoughtful partner for your next digital step.
+            </h2>
+            <div className="about-wordmark mt-8 flex items-end gap-1.5" aria-hidden="true">
+              <span>Neno</span>
+              <span className="about-wordmark-accent">Mind</span>
+              <span className="mb-1.5 ml-2 size-2 rounded-full bg-[#635BDB]" />
+            </div>
+          </div>
+          <div className="about-intro relative rounded-[1.5rem] border border-white/90 bg-white/80 p-7 shadow-[0_24px_60px_-44px_rgba(7,27,58,0.35)] backdrop-blur sm:p-9 lg:translate-y-8">
+            <span className="about-quote-mark absolute right-7 top-3 select-none text-[100px] font-semibold leading-none text-indigo-100">
+              “
             </span>
-          </h2>
-          <p className="text-white/30 max-w-2xl mx-auto mt-4 text-lg font-light">
-            We combine cutting-edge technology with creative design to deliver solutions that drive real business results.
-          </p>
-        </motion.div>
-
-        {/* Mission/Vision/Goal Cards */}
-        <div className="grid md:grid-cols-3 gap-6 mb-20">
-          {cards.map((card, index) => (
-            <motion.div
-              key={card.title}
-              initial={{ opacity: 0, y: 20 }}
-              animate={isInView ? { opacity: 1, y: 0 } : {}}
-              transition={{ duration: 0.6, delay: index * 0.1 }}
-              className="group relative"
-            >
-              <div className={`absolute -inset-0.5 bg-gradient-to-r ${card.gradient} rounded-2xl blur opacity-0 group-hover:opacity-100 transition duration-500`} />
-              <div className="relative bg-white/[0.02] border border-white/[0.04] rounded-2xl p-8 backdrop-blur-sm hover:bg-white/[0.04] transition-all duration-500">
-                <div className="w-12 h-12 rounded-full bg-white/[0.03] flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-500">
-                  <card.icon className="w-5 h-5 text-white/30" />
-                </div>
-                <h3 className="text-xl font-medium text-white/80 mb-3">{card.title}</h3>
-                <p className="text-white/30 font-light leading-relaxed">{card.description}</p>
-              </div>
-            </motion.div>
-          ))}
+            <p className="section-copy relative z-10 max-w-[590px]">
+              NenoMind is a technology and creative services company based in
+              Pakistan. We work across AI automation, web development, graphic
+              design, and SEO—helping businesses shape digital experiences and
+              workflows around their needs.
+            </p>
+            <p className="relative z-10 mt-4 max-w-[590px] leading-7 text-slate-600">
+              Every project starts with understanding what you want to improve,
+              then bringing the right mix of technical and creative skills to
+              the work.
+            </p>
+            <div className="about-rail mt-7 h-px w-full" />
+          </div>
         </div>
 
-        {/* Stats */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.8, delay: 0.4 }}
-          className="grid grid-cols-1 md:grid-cols-3 gap-px bg-white/[0.02] rounded-2xl overflow-hidden border border-white/[0.02]"
-        >
-          {stats.map((stat, index) => (
-            <motion.div
-              key={stat.label}
-              initial={{ opacity: 0 }}
-              animate={isInView ? { opacity: 1 } : {}}
-              transition={{ duration: 0.6, delay: 0.6 + index * 0.1 }}
-              className="p-8 text-center bg-[#0a0a0f] hover:bg-white/[0.01] transition-colors duration-500"
+        <div className="about-principles mt-16 grid gap-0 md:mt-24 md:grid-cols-3">
+          {principles.map(({ icon: Icon, title, description }, index) => (
+            <article
+              key={title}
+              className="about-principle group relative border-t border-[#071B3A]/15 px-1 py-6 md:border-t-0 md:px-7 md:py-5 md:first:pl-0 md:last:pr-0 md:[&:not(:last-child)]:border-r md:[&:not(:last-child)]:border-[#071B3A]/15"
             >
-              <stat.icon className="w-5 h-5 text-white/10 mx-auto mb-3" />
-              <div className="text-3xl md:text-4xl font-light text-white/80 tracking-[-0.02em]">
-                {stat.value}
+              <div className="flex items-center justify-between">
+                <span className="flex size-10 items-center justify-center rounded-full border border-[#071B3A]/15 text-[#635BDB] transition-all duration-300 group-hover:border-[#635BDB]/50 group-hover:bg-white">
+                  <Icon size={18} aria-hidden="true" />
+                </span>
+                <span className="font-mono text-xs tracking-[0.12em] text-slate-400">
+                  0{index + 1}
+                </span>
               </div>
-              <p className="text-white/15 text-sm font-light tracking-[0.05em] mt-1.5">
-                {stat.label}
+              <h3 className="mt-5 text-lg font-semibold tracking-tight text-[#071B3A]">
+                {title}
+              </h3>
+              <p className="mt-2 max-w-sm text-sm leading-6 text-slate-600">
+                {description}
               </p>
-            </motion.div>
+            </article>
           ))}
-        </motion.div>
+        </div>
       </div>
     </section>
   );
-};
-
-export default About;
+}

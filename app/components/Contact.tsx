@@ -1,18 +1,16 @@
 'use client';
 
-import React, { useState, useCallback, useEffect, useRef } from 'react';
-import { motion, useInView } from 'framer-motion';
+import { useEffect, useState } from 'react';
 import {
-  Send,
-  Mail,
-  Phone,
-  MapPin,
+  AlertCircle,
   CheckCircle,
   Loader2,
-  AlertCircle,
+  Mail,
+  MapPin,
+  Phone,
+  Send,
 } from 'lucide-react';
 
-// ==================== TYPES ====================
 interface FormData {
   name: string;
   email: string;
@@ -23,17 +21,14 @@ interface FormData {
 
 type FormStatus = 'idle' | 'sending' | 'success';
 
-// ==================== CONSTANTS ====================
-const SERVICE_OPTIONS = [
+const serviceOptions = [
   'AI Automation',
   'Web Development',
   'Graphic Design',
   'SEO',
-  'Mobile App Development',
-  'Cloud Solutions',
-] as const;
+];
 
-const INITIAL_FORM_DATA: FormData = {
+const initialFormData: FormData = {
   name: '',
   email: '',
   company: '',
@@ -41,451 +36,274 @@ const INITIAL_FORM_DATA: FormData = {
   message: '',
 };
 
-// ==================== COMPONENT ====================
-const Contact = () => {
-  // ===== Refs =====
-  const sectionRef = useRef<HTMLElement>(null);
-  const formRef = useRef<HTMLFormElement>(null);
-  const isInView = useInView(sectionRef, { once: true, margin: '-100px' });
-
-  // ===== State =====
-  const [formData, setFormData] = useState<FormData>(INITIAL_FORM_DATA);
+export default function Contact() {
+  const [formData, setFormData] = useState<FormData>(initialFormData);
   const [formStatus, setFormStatus] = useState<FormStatus>('idle');
   const [error, setError] = useState<string | null>(null);
-  const [touched, setTouched] = useState<Record<keyof FormData, boolean>>({
-    name: false,
-    email: false,
-    company: false,
-    service: false,
-    message: false,
-  });
 
-  // ===== Validation =====
-  const validateField = useCallback(
-    (field: keyof FormData, value: string): string | null => {
-      switch (field) {
-        case 'name':
-          if (!value.trim()) return 'Name is required';
-          if (value.trim().length < 2) return 'Name must be at least 2 characters';
-          return null;
-
-        case 'email':
-          if (!value.trim()) return 'Email is required';
-          const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-          if (!emailRegex.test(value)) return 'Please enter a valid email address';
-          return null;
-
-        case 'service':
-          if (!value) return 'Please select a service';
-          return null;
-
-        case 'message':
-          if (!value.trim()) return 'Message is required';
-          if (value.trim().length < 10) return 'Message must be at least 10 characters';
-          return null;
-
-        default:
-          return null;
-      }
-    },
-    []
-  );
-
-  const getFieldError = useCallback(
-    (field: keyof FormData): string | null => {
-      if (!touched[field]) return null;
-      return validateField(field, formData[field]);
-    },
-    [touched, formData, validateField]
-  );
-
-  const isFormValid = useCallback((): boolean => {
-    const fields: (keyof FormData)[] = ['name', 'email', 'service', 'message'];
-    return fields.every((field) => !validateField(field, formData[field]));
-  }, [formData, validateField]);
-
-  // ===== Handlers =====
-  const handleInputChange = useCallback(
-    (field: keyof FormData) =>
-      (
-        e: React.ChangeEvent<
-          HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
-        >
-      ) => {
-        setFormData((prev) => ({ ...prev, [field]: e.target.value }));
-        setError(null);
-        // Clear field error when user starts typing
-        if (touched[field]) {
-          setTouched((prev) => ({ ...prev, [field]: true }));
-        }
-      },
-    [touched]
-  );
-
-  const handleBlur = useCallback(
-    (field: keyof FormData) => () => {
-      setTouched((prev) => ({ ...prev, [field]: true }));
-    },
-    []
-  );
-
-  const handleSubmit = useCallback(
-    async (e: React.FormEvent<HTMLFormElement>) => {
-      e.preventDefault();
-
-      // Mark all fields as touched
-      setTouched({
-        name: true,
-        email: true,
-        company: true,
-        service: true,
-        message: true,
-      });
-
-      if (!isFormValid()) {
-        setError('Please fix all errors before submitting');
-        return;
-      }
-
-      try {
-        setFormStatus('sending');
-        setError(null);
-
-        const response = await fetch('/api/contact', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify(formData),
-        });
-
-        const result = await response.json();
-
-        if (!response.ok) {
-          throw new Error(result.error || 'Failed to send message');
-        }
-
-        setFormStatus('success');
-        setFormData(INITIAL_FORM_DATA);
-        setTouched({
-          name: false,
-          email: false,
-          company: false,
-          service: false,
-          message: false,
-        });
-
-        // Reset form
-        if (formRef.current) {
-          formRef.current.reset();
-        }
-      } catch (err) {
-        console.error('Contact form error:', err);
-        setError(
-          err instanceof Error
-            ? err.message
-            : 'Failed to send message. Please try again.'
-        );
-        setFormStatus('idle');
-      }
-    },
-    [formData, isFormValid]
-  );
-
-  // ===== Effects =====
   useEffect(() => {
-    if (formStatus === 'success') {
-      const timer = setTimeout(() => {
-        setFormStatus('idle');
-      }, 5000);
-      return () => clearTimeout(timer);
-    }
+    if (formStatus !== 'success') return;
+
+    const timer = window.setTimeout(() => setFormStatus('idle'), 5000);
+    return () => window.clearTimeout(timer);
   }, [formStatus]);
 
-  // ===== Render Helpers =====
-  const renderInput = (
-    field: keyof FormData,
-    type: string,
-    placeholder: string,
-    required = true
+  const updateField = (
+    event: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>,
   ) => {
-    const error = getFieldError(field);
-    const isError = !!error && touched[field];
-
-    return (
-      <div className="space-y-1.5">
-        <input
-          id={field}
-          type={type}
-          required={required}
-          placeholder={placeholder}
-          value={formData[field]}
-          onChange={handleInputChange(field)}
-          onBlur={handleBlur(field)}
-          aria-invalid={isError}
-          aria-describedby={isError ? `${field}-error` : undefined}
-          className={`w-full px-5 py-4 rounded-2xl bg-white/[0.03] border text-white placeholder:text-white/25 focus:outline-none transition-all duration-200 ${
-            isError
-              ? 'border-red-500/60 focus:border-red-500'
-              : 'border-white/[0.05] focus:border-blue-500/40'
-          }`}
-        />
-        {isError && (
-          <p id={`${field}-error`} className="text-red-400 text-sm px-1">
-            {error}
-          </p>
-        )}
-      </div>
-    );
+    const { name, value } = event.currentTarget;
+    setFormData((current) => ({ ...current, [name]: value }));
+    setError(null);
   };
 
-  // ==================== JSX ====================
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setFormStatus('sending');
+    setError(null);
+
+    try {
+      const response = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(formData),
+      });
+      const result = (await response.json()) as { error?: string };
+
+      if (!response.ok) {
+        throw new Error(result.error || 'Failed to send message');
+      }
+
+      setFormStatus('success');
+      setFormData(initialFormData);
+    } catch (submissionError) {
+      console.error('Contact form error:', submissionError);
+      setError(
+        submissionError instanceof Error
+          ? submissionError.message
+          : 'Failed to send message. Please try again.',
+      );
+      setFormStatus('idle');
+    }
+  };
+
+  const inputClass =
+    'w-full rounded-lg border border-slate-300 bg-white px-4 py-3.5 text-sm text-[#171717] placeholder:text-slate-400 transition-colors focus:border-[#635BDB] focus:outline-none';
+
   return (
     <section
       id="contact"
-      ref={sectionRef}
-      className="relative py-24 md:py-32 bg-[#0a0a0f] overflow-hidden"
+      className="contact-section section-pad scroll-reveal relative isolate overflow-hidden bg-[#071B3A] text-white"
     >
-      {/* Background Effects */}
-      <div className="absolute inset-0 pointer-events-none">
-        <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-gradient-to-t from-blue-500/5 via-purple-500/5 to-transparent rounded-full blur-3xl" />
-        <div className="absolute top-1/2 right-0 w-[400px] h-[400px] bg-gradient-to-l from-pink-500/5 to-transparent rounded-full blur-3xl" />
-      </div>
-
-      <div className="container mx-auto px-6 md:px-12 relative">
-        {/* Header */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.8 }}
-          className="text-center mb-16"
-        >
-          <span className="inline-block text-sm font-light tracking-[0.15em] uppercase text-white/20 mb-4">
-            Get In Touch
-          </span>
-
-          <h2 className="text-4xl md:text-5xl lg:text-6xl font-medium tracking-[-0.04em]">
-            <span className="text-white/90">Let&apos;s Build </span>
-            <span className="bg-gradient-to-r from-blue-400 via-purple-400 to-pink-400 bg-clip-text text-transparent">
-              Something Great
-            </span>
+      <div className="contact-grid pointer-events-none absolute inset-0" />
+      <div className="contact-glow pointer-events-none absolute" />
+      <div className="section-inner">
+        <div className="mx-auto max-w-2xl text-center">
+          <p className="eyebrow !text-indigo-200">Get in touch</p>
+          <h2 className="section-title mt-4 !text-white">
+            Let&apos;s talk about what you&apos;re building.
           </h2>
-
-          <p className="text-white/30 max-w-2xl mx-auto mt-5 text-lg font-light">
-            Ready to transform your business? Let&apos;s discuss your next project.
+          <p className="mt-4 text-base leading-7 text-slate-300 sm:text-lg">
+            Share a little about your project and the service you have in mind.
           </p>
-        </motion.div>
+        </div>
 
-        {/* Content Grid */}
-        <div className="grid lg:grid-cols-2 gap-12 max-w-6xl mx-auto">
-          {/* Contact Info */}
-          <motion.div
-            initial={{ opacity: 0, x: -30 }}
-            animate={isInView ? { opacity: 1, x: 0 } : {}}
-            transition={{ duration: 0.6, delay: 0.2 }}
-            className="space-y-8"
-          >
-            <div>
-              <h3 className="text-2xl font-medium text-white mb-4">
-                Contact Information
-              </h3>
-              <p className="text-white/40">
-                We&apos;d love to hear about your ideas and help bring them to life.
+        <div className="mt-12 grid gap-8 lg:grid-cols-[0.78fr_1.22fr] lg:gap-14">
+          <aside className="contact-aside relative isolate overflow-hidden rounded-[1.4rem] border border-white/10 bg-white/[0.045] p-7 sm:p-9 lg:min-h-[510px]">
+            <div className="contact-aside-orbit pointer-events-none absolute" />
+            <div className="relative z-10">
+              <h3 className="text-xl font-semibold">Contact NenoMind</h3>
+              <p className="mt-3 max-w-sm text-sm leading-6 text-slate-300">
+              Based in Pakistan. Reach out with your requirements and we&apos;ll
+              discuss a suitable next step.
               </p>
             </div>
-
-            <div className="space-y-4">
-              {[
-                {
-                  icon: Mail,
-                  label: 'Email',
-                  value: 'info@nenomind.tech',
-                  color: 'text-blue-400',
-                },
-                {
-                  icon: Phone,
-                  label: 'Phone',
-                  value: '+92 348 1874354',
-                  color: 'text-purple-400',
-                },
-                {
-                  icon: MapPin,
-                  label: 'Location',
-                  value: 'Pakistan',
-                  color: 'text-pink-400',
-                },
-              ].map((item, index) => (
-                <motion.div
-                  key={item.label}
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={isInView ? { opacity: 1, y: 0 } : {}}
-                  transition={{ duration: 0.4, delay: 0.3 + index * 0.1 }}
-                  className=" cursor-pointer flex items-center gap-4 p-5 rounded-2xl bg-white/[0.03] border border-white/[0.05] hover:bg-white/[0.06] transition-colors group"
+            <ul className="relative z-10 mt-8 space-y-5">
+              <li className="flex items-center gap-3">
+                <span className="contact-icon flex size-10 items-center justify-center rounded-xl border border-white/10 bg-white/[0.07] text-indigo-200">
+                  <Mail size={18} aria-hidden="true" />
+                </span>
+                <a
+                  href="mailto:info@nenomind.tech"
+                  className="text-sm text-slate-100 transition-colors hover:text-white"
                 >
-                  <item.icon className={`w-5 h-5 ${item.color} flex-shrink-0`} />
-                  <div>
-                    <p className="text-white/40 text-sm">{item.label}</p>
-                    <p className="text-white/80 group-hover:text-white transition-colors">
-                      {item.value}
-                    </p>
-                  </div>
-                </motion.div>
-              ))}
-            </div>
+                  info@nenomind.tech
+                </a>
+              </li>
+              <li className="flex items-center gap-3">
+                <span className="contact-icon flex size-10 items-center justify-center rounded-xl border border-white/10 bg-white/[0.07] text-indigo-200">
+                  <Phone size={18} aria-hidden="true" />
+                </span>
+                <a
+                  href="tel:+923481874354"
+                  className="text-sm text-slate-100 transition-colors hover:text-white"
+                >
+                  +92 348 1874354
+                </a>
+              </li>
+              <li className="flex items-center gap-3">
+                <span className="contact-icon flex size-10 items-center justify-center rounded-xl border border-white/10 bg-white/[0.07] text-indigo-200">
+                  <MapPin size={18} aria-hidden="true" />
+                </span>
+                <span className="text-sm text-slate-100">Pakistan</span>
+              </li>
+            </ul>
+          </aside>
 
-            {/* Social/Trust Badge */}
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={isInView ? { opacity: 1 } : {}}
-              transition={{ duration: 0.6, delay: 0.6 }}
-              className="pt-4"
-            >
-              <div className="flex items-center gap-3 text-white/20 text-sm">
-                <span className="w-8 h-px bg-white/10" />
-                <span>Typically replies within 24 hours</span>
-                <span className="w-8 h-px bg-white/10" />
-              </div>
-            </motion.div>
-          </motion.div>
-
-          {/* Contact Form */}
-          <motion.form
-            ref={formRef}
+          <form
             onSubmit={handleSubmit}
-            initial={{ opacity: 0, x: 30 }}
-            animate={isInView ? { opacity: 1, x: 0 } : {}}
-            transition={{ duration: 0.6, delay: 0.3 }}
-            className="space-y-4"
-            noValidate
+            className="contact-form relative rounded-[1.4rem] border border-white bg-white p-6 text-[#171717] shadow-[0_35px_90px_-42px_rgba(0,0,0,0.6)] sm:p-8 lg:p-9"
           >
-            {/* Name */}
-            {renderInput('name', 'text', 'Your Name')}
+            <div className="contact-form-accent absolute left-8 right-8 top-0 h-[3px] rounded-b-full bg-gradient-to-r from-[#635BDB] via-[#9c96ff] to-transparent" />
+            <div className="grid gap-5 sm:grid-cols-2">
+              <div>
+                <label
+                  htmlFor="contact-name"
+                  className="mb-2 block text-sm font-medium text-[#171717]"
+                >
+                  Your name <span aria-hidden="true">*</span>
+                </label>
+                <input
+                  id="contact-name"
+                  name="name"
+                  type="text"
+                  autoComplete="name"
+                  required
+                  minLength={2}
+                  value={formData.name}
+                  onChange={updateField}
+                  className={inputClass}
+                  placeholder="Your name"
+                />
+              </div>
+              <div>
+                <label
+                  htmlFor="contact-email"
+                  className="mb-2 block text-sm font-medium text-[#171717]"
+                >
+                  Email address <span aria-hidden="true">*</span>
+                </label>
+                <input
+                  id="contact-email"
+                  name="email"
+                  type="email"
+                  autoComplete="email"
+                  required
+                  value={formData.email}
+                  onChange={updateField}
+                  className={inputClass}
+                  placeholder="you@company.com"
+                />
+              </div>
+            </div>
 
-            {/* Email */}
-            {renderInput('email', 'email', 'Email Address')}
+            <div className="grid gap-5 sm:grid-cols-2">
+              <div>
+                <label
+                  htmlFor="contact-company"
+                  className="mb-2 block text-sm font-medium text-[#171717]"
+                >
+                  Company <span className="font-normal text-slate-400">(optional)</span>
+                </label>
+                <input
+                  id="contact-company"
+                  name="company"
+                  type="text"
+                  autoComplete="organization"
+                  value={formData.company}
+                  onChange={updateField}
+                  className={inputClass}
+                  placeholder="Company name"
+                />
+              </div>
+              <div>
+                <label
+                  htmlFor="contact-service"
+                  className="mb-2 block text-sm font-medium text-[#171717]"
+                >
+                  Service <span aria-hidden="true">*</span>
+                </label>
+                <select
+                  id="contact-service"
+                  name="service"
+                  required
+                  value={formData.service}
+                  onChange={updateField}
+                  className={`${inputClass} appearance-none`}
+                >
+                  <option value="">Choose a service</option>
+                  {serviceOptions.map((service) => (
+                    <option key={service} value={service}>
+                      {service}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
 
-            {/* Company */}
             <div>
-              <input
-                type="text"
-                placeholder="Company Name (Optional)"
-                value={formData.company}
-                onChange={handleInputChange('company')}
-                onBlur={handleBlur('company')}
-                className="w-full px-5 py-4 rounded-2xl bg-white/[0.03] border border-white/[0.05] text-white placeholder:text-white/25 focus:outline-none focus:border-blue-500/40 transition-all duration-200"
-              />
-            </div>
-
-            {/* Service Selection */}
-            <div className="space-y-1.5">
-              <select
-                required
-                value={formData.service}
-                onChange={handleInputChange('service')}
-                onBlur={handleBlur('service')}
-                className={`w-full px-5 py-4 rounded-2xl bg-white/[0.03] border text-white focus:outline-none transition-all duration-200 appearance-none ${
-                  getFieldError('service') && touched.service
-                    ? 'border-red-500/60 focus:border-red-500'
-                    : 'border-white/[0.05] focus:border-blue-500/40'
-                }`}
+              <label
+                htmlFor="contact-message"
+                className="mb-2 block text-sm font-medium text-[#171717]"
               >
-                <option value="" className="bg-[#0a0a0f]">
-                  Select Service
-                </option>
-                {SERVICE_OPTIONS.map((service) => (
-                  <option key={service} value={service} className="bg-[#0a0a0f]">
-                    {service}
-                  </option>
-                ))}
-              </select>
-              {getFieldError('service') && touched.service && (
-                <p className="text-red-400 text-sm px-1">
-                  {getFieldError('service')}
-                </p>
-              )}
-            </div>
-
-            {/* Message */}
-            <div className="space-y-1.5">
+                Tell us about your project <span aria-hidden="true">*</span>
+              </label>
               <textarea
+                id="contact-message"
+                name="message"
                 rows={5}
                 required
-                placeholder="Tell us about your project..."
+                minLength={10}
                 value={formData.message}
-                onChange={handleInputChange('message')}
-                onBlur={handleBlur('message')}
-                className={`w-full px-5 py-4 rounded-2xl bg-white/[0.03] border text-white placeholder:text-white/25 resize-none focus:outline-none transition-all duration-200 ${
-                  getFieldError('message') && touched.message
-                    ? 'border-red-500/60 focus:border-red-500'
-                    : 'border-white/[0.05] focus:border-blue-500/40'
-                }`}
+                onChange={updateField}
+                className={`${inputClass} resize-y`}
+                placeholder="What would you like to work on?"
               />
-              {getFieldError('message') && touched.message && (
-                <p className="text-red-400 text-sm px-1">
-                  {getFieldError('message')}
-                </p>
-              )}
             </div>
 
-            {/* Error Message */}
             {error && (
-              <motion.div
-                initial={{ opacity: 0, y: -10 }}
-                animate={{ opacity: 1, y: 0 }}
-                className="flex items-center gap-2 text-red-400 text-sm bg-red-500/10 px-4 py-3 rounded-xl border border-red-500/20"
+              <p
+                role="alert"
+                className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
               >
-                <AlertCircle size={16} className="flex-shrink-0" />
-                <span>{error}</span>
-              </motion.div>
+                <AlertCircle size={17} aria-hidden="true" />
+                {error}
+              </p>
+            )}
+            {formStatus === 'success' && (
+              <p
+                role="status"
+                className="flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800"
+              >
+                <CheckCircle size={17} aria-hidden="true" />
+                Thank you. Your message has been sent.
+              </p>
             )}
 
-            {/* Submit Button */}
             <button
               type="submit"
               disabled={formStatus === 'sending'}
-              className="w-full py-4 rounded-2xl bg-gradient-to-r from-blue-500 via-purple-500 to-pink-500 text-white font-medium transition-all duration-300 hover:opacity-90 hover:scale-[1.02] disabled:opacity-50 disabled:hover:scale-100 flex items-center justify-center gap-2 relative overflow-hidden group"
+              className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-[#071B3A] px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#102b53] disabled:cursor-wait disabled:opacity-65 sm:w-auto"
             >
-              <span className="absolute inset-0 bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-
-              <span className="relative flex items-center gap-2">
-                {formStatus === 'idle' && (
-                  <>
-                    Send Message
-                    <Send size={18} className="group-hover:translate-x-1 transition-transform" />
-                  </>
-                )}
-
-                {formStatus === 'sending' && (
-                  <>
-                    <Loader2 size={18} className="animate-spin" />
-                    Sending...
-                  </>
-                )}
-
-                {formStatus === 'success' && (
-                  <>
-                    <CheckCircle size={18} />
-                    Message Sent!
-                  </>
-                )}
-              </span>
+              {formStatus === 'sending' ? (
+                <>
+                  <Loader2 size={17} className="animate-spin" aria-hidden="true" />
+                  Sending
+                </>
+              ) : formStatus === 'success' ? (
+                <>
+                  <CheckCircle size={17} aria-hidden="true" />
+                  Message sent
+                </>
+              ) : (
+                <>
+                  Send enquiry
+                  <Send size={16} aria-hidden="true" />
+                </>
+              )}
             </button>
-
-            {/* Success Message */}
-            {formStatus === 'success' && (
-              <motion.div
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                className="text-center text-green-400 text-sm bg-green-500/10 px-4 py-3 rounded-xl border border-green-500/20"
-              >
-                ✓ Thank you! We&apos;ll get back to you soon.
-              </motion.div>
-            )}
-          </motion.form>
+          </form>
         </div>
       </div>
     </section>
   );
-};
-
-export default Contact;
+}

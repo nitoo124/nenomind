@@ -1,10 +1,18 @@
 // app/api/contact/route.ts
 import { Resend } from 'resend';
 
-const resend = new Resend(process.env.RESEND_API_KEY);
-
 export async function POST(req: Request) {
   try {
+    const apiKey = process.env.RESEND_API_KEY;
+    if (!apiKey) {
+      console.error('Contact email service is missing RESEND_API_KEY');
+      return Response.json(
+        { success: false, error: 'Contact service is not configured' },
+        { status: 500 }
+      );
+    }
+
+    const resend = new Resend(apiKey);
     const data = await req.json();
 
     // Validate required fields

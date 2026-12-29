@@ -1,107 +1,85 @@
-// components/WhyChooseUs.tsx
-'use client';
+import { Blocks, MessageSquareText, SlidersHorizontal } from 'lucide-react';
 
-import React from 'react';
-import { motion, useInView } from 'framer-motion';
-import { useRef } from 'react';
-import { 
-  Award, Shield, Zap, Users, 
-  TrendingUp, Clock, Sparkles, Globe 
-} from 'lucide-react';
+const reasons = [
+  {
+    icon: SlidersHorizontal,
+    title: 'Solutions shaped around you',
+    description:
+      'Start with your requirements, audience, and existing process—not a one-size-fits-all package.',
+  },
+  {
+    icon: Blocks,
+    title: 'Technical and creative in one place',
+    description:
+      'Bring automation, web, visual design, and search expertise together when your project calls for it.',
+  },
+  {
+    icon: MessageSquareText,
+    title: 'A clear path through the work',
+    description:
+      'Move from discovery and planning to implementation with the project goal in view.',
+  },
+];
 
-const WhyChooseUs = () => {
-  const ref = useRef(null);
-  const isInView = useInView(ref, { once: true });
-
-  const benefits = [
-    {
-      icon: Award,
-      title: 'Expert Team',
-      description: '10+ years of combined experience in AI and web development',
-      gradient: 'from-blue-500/20 to-purple-500/20',
-    },
-    {
-      icon: Shield,
-      title: 'Quality First',
-      description: 'Rigorous testing and quality assurance for every project',
-      gradient: 'from-purple-500/20 to-pink-500/20',
-    },
-    {
-      icon: Zap,
-      title: 'Fast Delivery',
-      description: 'Accelerated development cycles without compromising quality',
-      gradient: 'from-pink-500/20 to-orange-500/20',
-    },
-    {
-      icon: Users,
-      title: 'Client-Centric',
-      description: 'Dedicated support and personalized solutions for every client',
-      gradient: 'from-orange-500/20 to-blue-500/20',
-    },
-    {
-      icon: TrendingUp,
-      title: 'Results Driven',
-      description: 'Measurable ROI and data-backed strategies for growth',
-      gradient: 'from-green-500/20 to-blue-500/20',
-    },
-    {
-      icon: Clock,
-      title: '24/7 Support',
-      description: 'Round-the-clock assistance and maintenance services',
-      gradient: 'from-blue-500/20 to-cyan-500/20',
-    },
-  ];
-
+export default function WhyChooseUs() {
   return (
-    <section className="relative py-32 bg-[#08080c] overflow-hidden">
-      <div className="absolute inset-0">
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-gradient-to-r from-blue-500/5 to-purple-500/5 rounded-full blur-3xl" />
-      </div>
-
-      <div ref={ref} className="container mx-auto px-6 md:px-12 relative">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.8 }}
-          className="text-center mb-16"
-        >
-          <span className="inline-block text-sm font-light tracking-[0.15em] uppercase text-white/20 mb-4">
-            Why Choose Us
+    <section className="why-section section-pad scroll-reveal relative isolate overflow-hidden bg-[#071B3A] text-white">
+      <div className="why-grid pointer-events-none absolute inset-0" />
+      <div className="why-halo pointer-events-none absolute" />
+      <div className="section-inner relative grid gap-14 lg:grid-cols-[0.92fr_1.08fr] lg:items-center lg:gap-20">
+        <div className="why-visual relative flex min-h-[330px] items-center justify-center sm:min-h-[390px]">
+          <span className="why-orbit why-orbit-one absolute" />
+          <span className="why-orbit why-orbit-two absolute" />
+          <span className="why-orbit why-orbit-three absolute" />
+          <span className="why-node why-node-one absolute" />
+          <span className="why-node why-node-two absolute" />
+          <span className="why-node why-node-three absolute" />
+          <div className="why-monogram relative z-10 flex size-40 items-center justify-center rounded-[2rem] border border-white/20 bg-white/[0.06] text-6xl font-semibold tracking-[-0.09em] text-white shadow-[0_24px_85px_rgba(99,91,219,0.2)] backdrop-blur sm:size-48 sm:text-7xl">
+            N<span className="text-[#aaa5ff]">.</span>
+          </div>
+          <span className="why-caption absolute bottom-2 left-1/2 -translate-x-1/2 whitespace-nowrap text-[9px] uppercase tracking-[0.25em] text-indigo-100/55">
+            People · process · technology
           </span>
-          <h2 className="text-4xl md:text-5xl lg:text-6xl font-medium tracking-[-0.04em]">
-            <span className="text-white/90">Why Businesses </span>
-            <span className="bg-gradient-to-r from-blue-400/80 via-purple-400/80 to-pink-400/80 bg-clip-text text-transparent">
-              Trust Us
-            </span>
-          </h2>
-          <p className="text-white/30 max-w-2xl mx-auto mt-4 text-lg font-light">
-            We combine technical excellence with a deep understanding of business needs to deliver exceptional results.
-          </p>
-        </motion.div>
+        </div>
 
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {benefits.map((benefit, index) => (
-            <motion.div
-              key={benefit.title}
-              initial={{ opacity: 0, y: 20 }}
-              animate={isInView ? { opacity: 1, y: 0 } : {}}
-              transition={{ duration: 0.6, delay: index * 0.08 }}
-              className="group relative"
-            >
-              <div className={`absolute -inset-0.5 bg-gradient-to-r ${benefit.gradient} rounded-2xl blur opacity-0 group-hover:opacity-100 transition duration-500`} />
-              <div className="relative bg-white/[0.02] border border-white/[0.04] rounded-2xl p-8 backdrop-blur-sm hover:bg-white/[0.04] transition-all duration-500">
-                <div className="w-12 h-12 rounded-full bg-white/[0.03] flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-500">
-                  <benefit.icon className="w-5 h-5 text-white/30" />
+        <div>
+          <p className="eyebrow !text-indigo-200">Why NenoMind</p>
+          <h2 className="mt-4 max-w-[600px] text-4xl font-semibold leading-[1.05] tracking-[-0.055em] sm:text-5xl">
+            Good technology starts with the right questions.
+          </h2>
+          <p className="mt-5 max-w-xl leading-7 text-slate-300">
+            We bring a considered, practical approach to the technical and
+            creative work behind your digital presence.
+          </p>
+
+          <div className="mt-9 border-t border-white/15">
+            {reasons.map(({ icon: Icon, title, description }, index) => (
+              <article
+                key={title}
+                className="why-reason group grid grid-cols-[40px_1fr_24px] gap-4 border-b border-white/15 py-5"
+              >
+                <span className="why-reason-icon flex size-10 items-center justify-center rounded-full border border-white/15 text-indigo-200 transition-all duration-300 group-hover:border-indigo-200/50 group-hover:bg-white/[0.08]">
+                  <Icon size={18} aria-hidden="true" />
+                </span>
+                <div>
+                  <div className="flex flex-wrap items-baseline gap-x-3">
+                    <span className="font-mono text-[10px] tracking-widest text-indigo-200/70">
+                      0{index + 1}
+                    </span>
+                    <h3 className="text-base font-semibold text-white sm:text-lg">
+                      {title}
+                    </h3>
+                  </div>
+                  <p className="mt-2 text-sm leading-6 text-slate-300">
+                    {description}
+                  </p>
                 </div>
-                <h3 className="text-lg font-medium text-white/80 mb-2">{benefit.title}</h3>
-                <p className="text-white/30 text-sm font-light leading-relaxed">{benefit.description}</p>
-              </div>
-            </motion.div>
-          ))}
+                <span className="mt-3 size-1.5 rounded-full bg-indigo-200/30 transition-all duration-300 group-hover:bg-indigo-200 group-hover:shadow-[0_0_12px_rgba(168,162,255,0.8)]" />
+              </article>
+            ))}
+          </div>
         </div>
       </div>
     </section>
   );
-};
-
-export default WhyChooseUs;
+}
